@@ -10,6 +10,7 @@ export type ConversationResponse = {
     title: string;
     description: string | null;
     duration: number | null;
+    voiceId: string | null;
     isCompleted: boolean;
     items: Array<ConversationItemResponse>;
 };

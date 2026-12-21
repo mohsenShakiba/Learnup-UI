@@ -1,472 +1,97 @@
 import { Box, Typography } from "@mui/material";
-import { alpha, useTheme } from "@mui/material/styles";
+import { visuallyHidden } from "@mui/utils";
+import { alpha } from "@mui/material/styles";
 import { HTMLTag, type GrammarLessonResponse } from "../../../api/Learnup";
+import { GrammarExample, GrammarText } from "./GrammarExample";
 
 type GrammarContentRendererProps = {
   lessons: GrammarLessonResponse[];
+  pageTitle?: string;
 };
+
+type Block = {
+  lesson: GrammarLessonResponse;
+  examples?: string[];
+  translations?: string[];
+};
+
+function groupLessons(lessons: GrammarLessonResponse[]) {
+  const sections: { title: string; blocks: Block[] }[] = [];
+  for (const lesson of [...lessons].sort((a, b) => a.order - b.order)) {
+    const title = lesson.title?.trim() ?? "";
+    if (!title || title !== sections.at(-1)?.title)
+      sections.push({ title, blocks: [] });
+    const { blocks } = sections.at(-1)!;
+
+    // A multiline example can have one Persian translation per line.
+    // Leave single explanations and mismatched blocks in their original order.
+    if (lesson.htmlTag === HTMLTag.PARAGRAPH) {
+      const lines = lesson.content.split(/\r?\n/);
+      if (lesson.language === "en") {
+        blocks.push({ lesson, examples: lines });
+        continue;
+      }
+      const previous = blocks.at(-1);
+      if (
+        lesson.language === "fa" &&
+        lines.length > 1 &&
+        previous?.examples?.length === lines.length &&
+        !previous.translations
+      ) {
+        previous.translations = lines;
+        continue;
+      }
+    }
+    blocks.push({ lesson });
+  }
+  return sections;
+}
 
 export function GrammarContentRenderer({
   lessons,
+  pageTitle,
 }: GrammarContentRendererProps) {
-  const theme = useTheme();
-  const sortedLessons = [...lessons].sort((a, b) => a.order - b.order);
-
-  const sections: { title: string; lessons: GrammarLessonResponse[] }[] = [];
-
-  sortedLessons.forEach((lesson) => {
-    const title = lesson.title?.trim() ?? "";
-    const lastSection = sections[sections.length - 1];
-
-    if (title && lastSection?.title === title) {
-      lastSection.lessons.push(lesson);
-      return;
-    }
-
-    sections.push({
-      title,
-      lessons: [lesson],
-    });
-  });
-
+  const sections = groupLessons(lessons);
   return (
     <Box
       component="article"
       sx={{
-        maxWidth: 760,
-        mx: "auto",
-        px: { xs: 2, sm: 3 },
-        py: { xs: 3, sm: 4 },
-        borderRadius: 4,
-        bgcolor: "background.paper",
-        border: "1px solid",
-        borderColor: "divider",
-        boxShadow:
-          theme.palette.mode === "dark"
-            ? `0 18px 40px ${alpha(theme.palette.common.black, 0.24)}`
-            : `0 18px 40px ${alpha(theme.palette.common.black, 0.08)}`,
+        display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: 2.5,
+        overflowWrap: "anywhere",
+        textAlign: "start",
       }}
     >
-      {sections.map((section, sectionIndex) => (
+      {sections.map(({ blocks }, index) => (
         <Box
-          key={`${section.title || "section"}-${sectionIndex}`}
-          sx={{
-            mb: sectionIndex === sections.length - 1 ? 0 : 4,
-            pb: 1,
-          }}
+          key={blocks[0].lesson.id}
+          component="section"
+          sx={{ display: "flex", flexDirection: "column", gap: 1 }}
         >
-          {section.lessons.map((lesson, lessonIndex) => {
-            const isRtl = lesson.language === "fa";
-            const isExample = lesson.language === "en";
-            const direction = !isRtl ? "rtl" : "ltr";
-            const align = "start";
-
-            const exampleBoxSx = isExample
-              ? {
-                  px: 2,
-                  py: 1.5,
-                  borderRadius: 2.5,
-                  bgcolor:
-                    theme.palette.mode === "dark"
-                      ? alpha(theme.palette.info.light, 0.14)
-                      : alpha(theme.palette.info.main, 0.08),
-                  border: "1px solid",
-                  borderColor:
-                    theme.palette.mode === "dark"
-                      ? alpha(theme.palette.info.light, 0.32)
-                      : alpha(theme.palette.info.main, 0.18),
-                }
-              : undefined;
-
-            const noteBoxSx =
-              lesson.htmlTag === HTMLTag.BLOCKQUOTE ||
-              lesson.htmlTag === HTMLTag.STRONG
-                ? {
-                    px: 2,
-                    py: 1.25,
-                    borderRadius: 2,
-                    borderInlineStart: "4px solid",
-                    borderColor:
-                      lesson.htmlTag === HTMLTag.STRONG
-                        ? theme.palette.warning.main
-                        : theme.palette.primary.main,
-                    bgcolor:
-                      lesson.htmlTag === HTMLTag.STRONG
-                        ? alpha(theme.palette.warning.main, 0.08)
-                        : alpha(theme.palette.primary.main, 0.07),
-                  }
-                : undefined;
-
-            const spacingSx = {
-              direction,
-              textAlign: align,
-              mt:
-                lesson.htmlTag === HTMLTag.HEADING1 ||
-                lesson.htmlTag === HTMLTag.HEADING2
-                  ? lessonIndex === 0
-                    ? 0
-                    : 4
-                  : lesson.htmlTag === HTMLTag.HEADING3
-                    ? 3
-                    : 0,
-              mb: 2,
-            } as const;
-
-            if (lesson.htmlTag === HTMLTag.HEADING1) {
+          {blocks.map(({ lesson, examples, translations }, i) => {
+            if (examples) {
               return (
-                <Box
+                <GrammarExample
                   key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    pb: 1,
-                    borderBottom: "2px solid",
-                    borderColor: alpha(theme.palette.primary.main, 0.35),
-                  }}
-                >
-                  <Typography
-                    variant="h4"
-                    sx={{ direction, textAlign: align, fontWeight: 800 }}
-                  >
-                    {lesson.content}
-                  </Typography>
-                </Box>
-              );
-            }
-
-            if (lesson.htmlTag === HTMLTag.HEADING2) {
-              return (
-                <Box
-                  key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    paddingInlineStart: 1.5,
-                    borderInlineStart: "4px solid",
-                    borderColor: alpha(theme.palette.secondary.main, 0.5),
-                  }}
-                >
-                  <Typography
-                    variant="h5"
-                    sx={{ direction, textAlign: align, fontWeight: 700 }}
-                  >
-                    {lesson.content}
-                  </Typography>
-                </Box>
-              );
-            }
-
-            if (lesson.htmlTag === HTMLTag.HEADING3) {
-              return (
-                <Typography
-                  key={lesson.id}
-                  variant="h6"
-                  sx={{
-                    ...spacingSx,
-                    color: "text.primary",
-                    fontWeight: 700,
-                  }}
-                >
-                  {lesson.content}
-                </Typography>
-              );
-            }
-
-            if (
-              lesson.htmlTag === HTMLTag.HEADING4 ||
-              lesson.htmlTag === HTMLTag.HEADING5
-            ) {
-              return (
-                <Typography
-                  key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    fontSize: "0.98rem",
-                    fontWeight: 700,
-                    letterSpacing: 0.2,
-                    color: "text.secondary",
-                  }}
-                >
-                  {lesson.content}
-                </Typography>
-              );
-            }
-
-            if (lesson.htmlTag === HTMLTag.HORIZONTAL_RULE) {
-              return (
-                <Box
-                  key={lesson.id}
-                  component="hr"
-                  sx={{
-                    my: 3,
-                    border: 0,
-                    borderTop: "1px solid",
-                    borderColor: "divider",
-                  }}
+                  lines={examples}
+                  translations={translations}
                 />
               );
             }
-
-            if (lesson.htmlTag === HTMLTag.FIGURE) {
-              return (
-                <Box
-                  key={lesson.id}
-                  component="img"
-                  src={lesson.content}
-                  alt={lesson.title || "grammar"}
-                  sx={{
-                    display: "block",
-                    width: "100%",
-                    mb: 1.5,
-                    borderRadius: 2,
-                  }}
-                />
-              );
-            }
-
-            if (lesson.htmlTag === HTMLTag.FIGCAPTION) {
-              return (
-                <Typography
-                  key={lesson.id}
-                  variant="caption"
-                  sx={{
-                    ...spacingSx,
-                    display: "block",
-                    color: "text.secondary",
-                    textAlign: "center",
-                  }}
-                >
-                  {lesson.content}
-                </Typography>
-              );
-            }
-
-            if (
-              lesson.htmlTag === HTMLTag.PREFORMATTED ||
-              lesson.htmlTag === HTMLTag.CODE
-            ) {
-              return (
-                <Box
-                  key={lesson.id}
-                  component="pre"
-                  sx={{
-                    ...spacingSx,
-                    ...exampleBoxSx,
-                    mt: 0,
-                    p: 2,
-                    overflowX: "auto",
-                    borderRadius: 2,
-                    bgcolor:
-                      theme.palette.mode === "dark"
-                        ? alpha(theme.palette.common.black, 0.26)
-                        : alpha(theme.palette.common.black, 0.04),
-                    fontFamily: "monospace",
-                    whiteSpace: "pre-wrap",
-                  }}
-                >
-                  {isExample && (
-                    <Typography
-                      component="span"
-                      sx={{
-                        display: "block",
-                        mb: 1,
-                        fontSize: "0.75rem",
-                        fontWeight: 800,
-                        letterSpacing: 1,
-                        textTransform: "uppercase",
-                        color: "text.secondary",
-                      }}
-                    >
-                      Example
-                    </Typography>
-                  )}
-                  {lesson.content}
-                </Box>
-              );
-            }
-
-            if (
-              lesson.htmlTag === HTMLTag.UNORDERED_LIST ||
-              lesson.htmlTag === HTMLTag.ORDERED_LIST ||
-              lesson.htmlTag === HTMLTag.LIST_ITEM
-            ) {
-              const listTag =
-                lesson.htmlTag === HTMLTag.ORDERED_LIST ? "ol" : "ul";
-
-              return (
-                <Box
-                  key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    ...exampleBoxSx,
-                  }}
-                >
-                  {isExample && (
-                    <Typography
-                      sx={{
-                        mb: 1,
-                        fontSize: "0.75rem",
-                        fontWeight: 800,
-                        letterSpacing: 1,
-                        textTransform: "uppercase",
-                        color: "text.secondary",
-                      }}
-                    >
-                      Example
-                    </Typography>
-                  )}
-                  <Box
-                    component={listTag}
-                    sx={{
-                      m: 0,
-                      paddingInlineStart: 3,
-                      "& li": {
-                        mb: 1.1,
-                      },
-                      "& li:last-child": {
-                        mb: 0,
-                      },
-                    }}
-                  >
-                    <li>
-                      <Typography
-                        sx={{
-                          direction,
-                          textAlign: isExample ? align : "justify",
-                          lineHeight: 1.9,
-                        }}
-                      >
-                        {lesson.content}
-                      </Typography>
-                    </li>
-                  </Box>
-                </Box>
-              );
-            }
-
-            if (lesson.htmlTag === HTMLTag.TABLE) {
-              return (
-                <Box
-                  key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    ...exampleBoxSx,
-                    p: 2,
-                    borderRadius: 2,
-                    bgcolor:
-                      theme.palette.mode === "dark"
-                        ? alpha(theme.palette.info.light, 0.1)
-                        : alpha(theme.palette.info.main, 0.05),
-                    whiteSpace: "pre-wrap",
-                  }}
-                >
-                  {isExample && (
-                    <Typography
-                      sx={{
-                        mb: 1,
-                        fontSize: "0.75rem",
-                        fontWeight: 800,
-                        letterSpacing: 1,
-                        textTransform: "uppercase",
-                        color: "text.secondary",
-                      }}
-                    >
-                      Example
-                    </Typography>
-                  )}
-                  {lesson.content}
-                </Box>
-              );
-            }
-
-            if (
-              lesson.htmlTag === HTMLTag.BLOCKQUOTE ||
-              lesson.htmlTag === HTMLTag.STRONG
-            ) {
-              return (
-                <Box
-                  key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    ...noteBoxSx,
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      mb: 0.75,
-                      fontSize: "0.75rem",
-                      fontWeight: 800,
-                      letterSpacing: 1,
-                      textTransform: "uppercase",
-                      color: "text.secondary",
-                    }}
-                  >
-                    {lesson.htmlTag === HTMLTag.STRONG ? "Rule" : "Note"}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      direction,
-                      textAlign:
-                        lesson.htmlTag === HTMLTag.STRONG ? align : "justify",
-                      lineHeight: 1.9,
-                      fontWeight: lesson.htmlTag === HTMLTag.STRONG ? 700 : 400,
-                    }}
-                  >
-                    {lesson.content}
-                  </Typography>
-                </Box>
-              );
-            }
-
-            if (lesson.htmlTag === HTMLTag.EMPHASIS) {
-              return (
-                <Typography
-                  key={lesson.id}
-                  sx={{
-                    ...spacingSx,
-                    ...exampleBoxSx,
-                    fontStyle: "italic",
-                    color: "text.secondary",
-                  }}
-                >
-                  {lesson.content}
-                </Typography>
-              );
-            }
-
+            const duplicateTitle =
+              index === 0 &&
+              i === 0 &&
+              lesson.htmlTag === HTMLTag.HEADING1 &&
+              lesson.content.trim() === pageTitle?.trim();
             return (
               <Box
                 key={lesson.id}
-                sx={{
-                  ...spacingSx,
-                  ...exampleBoxSx,
-                }}
+                dir={lesson.language === "fa" ? "rtl" : "ltr"}
+                lang={lesson.language}
+                sx={duplicateTitle ? visuallyHidden : undefined}
               >
-                {isExample && (
-                  <Typography
-                    sx={{
-                      mb: 1,
-                      fontSize: "0.75rem",
-                      fontWeight: 800,
-                      letterSpacing: 1,
-                      textTransform: "uppercase",
-                      color: "text.secondary",
-                    }}
-                  >
-                    Example
-                  </Typography>
-                )}
-                <Typography
-                  component="p"
-                  sx={{
-                    m: 0,
-                    direction,
-                    textAlign: isExample ? align : "justify",
-                    lineHeight: 1.95,
-                    whiteSpace: "pre-wrap",
-                    color: "text.primary",
-                  }}
-                >
-                  {lesson.content}
-                </Typography>
+                <GrammarBlock lesson={lesson} />
               </Box>
             );
           })}
@@ -474,4 +99,168 @@ export function GrammarContentRenderer({
       ))}
     </Box>
   );
+}
+
+function GrammarBlock({ lesson }: { lesson: GrammarLessonResponse }) {
+  const { htmlTag, content, language } = lesson;
+  const text = language === "fa" ? <GrammarText text={content} /> : content;
+  switch (htmlTag) {
+    case HTMLTag.HEADING1:
+      return (
+        <Typography
+          component="h1"
+          variant="h4"
+          sx={{ fontSize: "1.35rem", fontWeight: 800, lineHeight: 1.6 }}
+        >
+          {text}
+        </Typography>
+      );
+    case HTMLTag.HEADING2:
+      return (
+        <Typography
+          component="h2"
+          variant="h5"
+          sx={(theme) => ({
+            fontSize: "1.08rem",
+            lineHeight: 1.6,
+            fontWeight: 700,
+            "& bdi": {
+              color:
+                theme.palette.mode === "dark"
+                  ? "#a6caff"
+                  : theme.palette.primary.dark,
+            },
+          })}
+        >
+          {text}
+        </Typography>
+      );
+    case HTMLTag.HEADING3:
+    case HTMLTag.HEADING4:
+    case HTMLTag.HEADING5: {
+      const heading = `h${htmlTag}` as const;
+      return (
+        <Typography component={heading} sx={{ fontWeight: 700 }}>
+          {text}
+        </Typography>
+      );
+    }
+    case HTMLTag.HORIZONTAL_RULE:
+      return (
+        <Box
+          component="hr"
+          sx={{
+            my: 1,
+            border: 0,
+            borderTop: "1px solid",
+            borderColor: "divider",
+          }}
+        />
+      );
+    case HTMLTag.FIGURE:
+      return (
+        <Box
+          component="img"
+          src={content}
+          alt={lesson.title}
+          sx={{ display: "block", width: "100%", borderRadius: 2 }}
+        />
+      );
+    case HTMLTag.FIGCAPTION:
+      return (
+        <Typography
+          component="figcaption"
+          variant="caption"
+          color="text.secondary"
+        >
+          {text}
+        </Typography>
+      );
+    case HTMLTag.PREFORMATTED:
+    case HTMLTag.CODE:
+      return (
+        <Box
+          component="pre"
+          sx={{
+            m: 0,
+            p: 1.5,
+            overflowX: "auto",
+            bgcolor: "action.hover",
+            borderRadius: 1.5,
+          }}
+        >
+          {content}
+        </Box>
+      );
+    case HTMLTag.UNORDERED_LIST:
+    case HTMLTag.ORDERED_LIST:
+    case HTMLTag.LIST_ITEM:
+      return (
+        <Box
+          component={htmlTag === HTMLTag.ORDERED_LIST ? "ol" : "ul"}
+          sx={{ m: 0, paddingInlineStart: 2.5 }}
+        >
+          <li>{text}</li>
+        </Box>
+      );
+    case HTMLTag.TABLE:
+      return (
+        <Box
+          sx={{
+            p: 1.5,
+            whiteSpace: "pre-wrap",
+            borderRadius: 1.5,
+            bgcolor: "action.hover",
+          }}
+        >
+          {content}
+        </Box>
+      );
+    case HTMLTag.BLOCKQUOTE:
+    case HTMLTag.STRONG: {
+      const rule = htmlTag === HTMLTag.STRONG;
+      return (
+        <Box
+          sx={(theme) => {
+            const color = rule
+              ? theme.palette.warning.main
+              : theme.palette.primary.main;
+            return {
+              px: 1.5,
+              py: 1,
+              borderInlineStart: "3px solid",
+              borderColor: color,
+              bgcolor: alpha(color, 0.08),
+            };
+          }}
+        >
+          <Typography variant="caption" color="text.secondary">
+            {rule ? "Rule" : "Note"}
+          </Typography>
+          <Typography sx={{ fontWeight: rule ? 700 : 400, lineHeight: 1.8 }}>
+            {text}
+          </Typography>
+        </Box>
+      );
+    }
+    case HTMLTag.EMPHASIS:
+      return (
+        <Typography component="em" color="text.secondary">
+          {text}
+        </Typography>
+      );
+    default:
+      return (
+        <Typography
+          component="p"
+          sx={{
+            fontSize: "0.9375rem",
+            lineHeight: 1.85,
+            whiteSpace: "pre-wrap",
+          }}
+        >
+          {text}
+        </Typography>
+      );
+  }
 }

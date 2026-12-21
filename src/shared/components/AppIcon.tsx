@@ -25,6 +25,7 @@ import Dashboard from '@mui/icons-material/DashboardOutlined';
 import Delete from '@mui/icons-material/DeleteOutlined';
 import Done from '@mui/icons-material/Done';
 import Edit from '@mui/icons-material/EditOutlined';
+import ExpandMore from '@mui/icons-material/ExpandMoreOutlined';
 import Forum from '@mui/icons-material/ForumOutlined';
 import HourglassEmpty from '@mui/icons-material/HourglassEmptyOutlined';
 import Layers from '@mui/icons-material/LayersOutlined';
@@ -90,6 +91,7 @@ const ICONS = {
   dashboard: Dashboard,
   delete: Delete,
   edit: Edit,
+  expand_more: ExpandMore,
   hourglass: HourglassEmpty,
   layers: Layers,
   light_mode: LightMode,

@@ -8,13 +8,14 @@ export function ConversationControls () {
 
   const {
     audioRef,
+    playableItemCount,
     playbackStatus,
     play,
     pause,
     playNextItem,
     playPreviousItem,
     handleAudioEnded,
-    handleLoadedMetadata,
+    handleAudioError,
     handlePause,
     handleTimeUpdate,
     showTranslation,
@@ -34,6 +35,7 @@ export function ConversationControls () {
     setIsSlowSpeed(nextIsSlowSpeed);
 
     if (audioRef.current) {
+      audioRef.current.defaultPlaybackRate = nextPlaybackRate;
       audioRef.current.playbackRate = nextPlaybackRate;
     }
 
@@ -67,7 +69,7 @@ export function ConversationControls () {
       <audio
         ref={audioRef}
         onEnded={handleAudioEnded}
-        onLoadedMetadata={handleLoadedMetadata}
+        onError={handleAudioError}
         onPause={handlePause}
         onTimeUpdate={handleTimeUpdate}
       />
@@ -82,7 +84,9 @@ export function ConversationControls () {
         </IconButton>
 
         <IconButton
-          onClick={playNextItem}  >
+          disabled={!playableItemCount}
+          aria-label="Next turn"
+          onClick={playNextItem}>
           <AppIcon sx={{ fontSize: 35 }} >arrow_circle_right</AppIcon>
         </IconButton>
 
@@ -91,17 +95,22 @@ export function ConversationControls () {
           isPlaying ?
             <IconButton
               color="warning"
+              aria-label="Pause"
               onClick={pause}>
               <AppIcon sx={{ fontSize: '35px !important' }}>pause_circle</AppIcon>
             </IconButton>
             : <IconButton
               color="primary"
+              disabled={!playableItemCount}
+              aria-label="Play conversation"
               onClick={play}>
               <AppIcon sx={{ fontSize: '35px !important' }}>play_circle</AppIcon>
             </IconButton>
         }
 
         <IconButton
+          disabled={!playableItemCount}
+          aria-label="Previous turn"
           onClick={playPreviousItem}
         >
           <AppIcon sx={{ fontSize: 35 }}>arrow_circle_left</AppIcon>

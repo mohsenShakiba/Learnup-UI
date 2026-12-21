@@ -23,7 +23,7 @@ export function ConversationItem ({ conversationId, item }: ConversationItemProp
 
   const isPlaying = playbackStatus === "playing";
   const isActive = isPlaying && activeItemId === item.id;
-  const isPerson1 = item.person === 1;
+  const isPerson1 = 'person' in item ? item.person === 1 : item.order % 2 === 1;
 
   useEffect(() => {
     if (isActive) {

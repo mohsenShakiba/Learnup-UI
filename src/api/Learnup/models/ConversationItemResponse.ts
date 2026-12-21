@@ -8,5 +8,4 @@ export type ConversationItemResponse = {
     content: string;
     translation: string | null;
     order: number;
-    person: number;
 };

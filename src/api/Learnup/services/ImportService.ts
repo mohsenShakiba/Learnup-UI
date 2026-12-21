@@ -50,32 +50,6 @@ File?: Blob;
     }
 
     /**
-     * @param courseId 
-     * @param lessonOrder 
-     * @param formData 
-     * @returns number OK
-     * @throws ApiError
-     */
-    public static importConversation(
-courseId: number,
-lessonOrder: number,
-formData?: {
-File?: Blob;
-},
-): CancelablePromise<number> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/Admin/Import/conversations/{courseId}/{lessonOrder}',
-            path: {
-                'courseId': courseId,
-                'lessonOrder': lessonOrder,
-            },
-            formData: formData,
-            mediaType: 'multipart/form-data',
-        });
-    }
-
-    /**
      * @param requestBody 
      * @returns number OK
      * @throws ApiError

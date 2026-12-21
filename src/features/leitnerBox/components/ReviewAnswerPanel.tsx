@@ -42,7 +42,7 @@ export function ReviewAnswerPanel ({
   return (
     <Stack spacing={1.5} sx={{ px: 2, pb: 3 }}>
 
-      <VocabListItem vocab={{ ...card, isInLeitnerBox: true, level: 1 }} showBookmark={false} />
+      <VocabListItem vocab={{ parentVocab: null, parentVocabDescription: null, ...card, isInLeitnerBox: true, level: 1 }} showBookmark={false} />
 
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <Button

@@ -31,7 +31,7 @@ export default function ConversationDetailPage () {
   }
 
   return (
-    <ConversationAudioProvider conversationId={conversationIdNumber} conversationItems={conversationItems}>
+    <ConversationAudioProvider key={conversation.id} voiceId={conversation.voiceId} conversationItems={conversationItems}>
       <Scaffold header={<DefaultHeader header='مکالمه' />}>
         <Stack direction='column' sx={{ gap: 1, pb: 0 }}>
           {conversationItems.map((item) => (

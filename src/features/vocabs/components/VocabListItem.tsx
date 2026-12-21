@@ -36,11 +36,13 @@ const VOCAB_TYPE_COLORS: Record<
 };
 
 type Props = {
+  lessonView?: boolean;
   showBookmark?: boolean;
   vocab: VocabResponse;
 };
 
-export function VocabListItem ({ vocab, showBookmark = true }: Props) {
+export function VocabListItem ({ vocab, lessonView = false, showBookmark = true }: Props) {
+  const [expanded, setExpanded] = useState(false);
   const [open, setOpen] = useState(false);
   const [isInLeitnerBox, setIsInLeitnerBox] = useState(vocab.isInLeitnerBox);
 
@@ -65,6 +67,13 @@ export function VocabListItem ({ vocab, showBookmark = true }: Props) {
     return w?.replaceAll(',', '،') || null;
   };
 
+  const hasBaseForm = Boolean(vocab.parentVocab || vocab.parentVocabDescription);
+  const canExpand = lessonView && Boolean(vocab.description || hasBaseForm || vocab.senses.length);
+  const showDetails = !lessonView || expanded;
+  const translation = lessonView && !vocab.translation
+    ? vocab.senses.map((sense) => sense.translation).filter(Boolean).join("، ")
+    : vocab.translation;
+
   return (
     <Card sx={{ p: 2 }}>
       <Stack spacing={1}>
@@ -73,7 +82,10 @@ export function VocabListItem ({ vocab, showBookmark = true }: Props) {
           direction="row"
           sx={{ alignItems: "center", direction: "rtl" }}
         >
-          <Typography variant="body1" sx={{ textTransform: 'capitalize', fontWeight: "500" }}>
+          <Typography
+            variant="body1"
+            sx={{ textTransform: "capitalize", fontWeight: "500", overflowWrap: "anywhere" }}
+          >
             {vocab.word}
           </Typography>
 
@@ -93,19 +105,38 @@ export function VocabListItem ({ vocab, showBookmark = true }: Props) {
               </IconButton>
             </Stack>
           }
+          {canExpand && (
+            <IconButton
+              size="small"
+              aria-label={expanded ? `پنهان کردن جزئیات ${vocab.word}` : `نمایش جزئیات ${vocab.word}`}
+              aria-expanded={expanded}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              <AppIcon sx={{ transform: expanded ? "rotate(180deg)" : "none" }}>expand_more</AppIcon>
+            </IconButton>
+          )}
         </Stack>
 
         <Typography variant="body1" sx={{ textAlign: 'right' }}>
-          {replaceCommaWithFarsiComma(vocab.translation)}
+          {replaceCommaWithFarsiComma(translation)}
         </Typography>
 
-        {vocab.description && (
+        {lessonView && expanded && hasBaseForm && (
+          <Stack direction="row" sx={{ alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+            {vocab.parentVocab && <Chip size="small" label={vocab.parentVocab} />}
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
+              {vocab.parentVocabDescription || "شکل پایهٔ کلمه"}
+            </Typography>
+          </Stack>
+        )}
+
+        {showDetails && vocab.description && (
           <Typography variant="body2" sx={{ direction: 'rtl', color: "text.secondary" }}>
             {vocab.description}
           </Typography>
         )}
 
-        {vocab.senses.length > 0 && (
+        {showDetails && vocab.senses.length > 0 && (
           <Stack spacing={1.5} sx={{ mt: 1.5 }}>
             {vocab.senses.map((sense) => {
               const typeLabel = VOCAB_TYPE_LABELS[sense.type];

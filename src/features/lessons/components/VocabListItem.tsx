@@ -23,7 +23,7 @@ export function VocabListItem ({ vocabs, lessonId }: Props) {
             <Stack spacing={2} >
                 <LessonListItemHeader
                     icon='translate'
-                    label='Vocabulary'
+                    label='لغات'
                     durationMinutes={3}
                 />
 

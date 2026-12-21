@@ -57,10 +57,10 @@ export default function LessonDetailPage () {
                 spacing={1.5}
                 sx={{ alignItems: "stretch" }}
               >
+                <LessonTimeline completed={lesson.userLesson.isConversationCompleted} isLast={false} />
                 <Box sx={{ flex: 1 }}>
                   <ConversationListItem conversation={conversation} lessonId={lesson.id} />
                 </Box>
-                <LessonTimeline completed={lesson.userLesson.isConversationCompleted} isLast={false} />
               </Stack>
             );
           })}
@@ -73,26 +73,26 @@ export default function LessonDetailPage () {
                 spacing={1.5}
                 sx={{ alignItems: "stretch" }}
               >
+                <LessonTimeline completed={lesson.userLesson.isGrammarCompleted} isLast={false} />
                 <Box sx={{ flex: 1 }}>
                   <GrammarListItem grammar={grammar} lessonId={lesson.id} />
                 </Box>
-                <LessonTimeline completed={lesson.userLesson.isGrammarCompleted} isLast={false} />
               </Stack>
             );
           })}
 
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "stretch" }}>
+            <LessonTimeline completed={lesson.userLesson.isVocabCompleted} isLast={false} />
             <Box sx={{ flex: 1 }}>
               <VocabListItem lessonId={lesson.id} vocabs={lesson.vocabs} />
             </Box>
-            <LessonTimeline completed={lesson.userLesson.isVocabCompleted} isLast={false} />
           </Stack>
 
           <Stack direction="row" spacing={1.5} sx={{ alignItems: "stretch" }}>
+            <LessonTimeline completed={lesson.userLesson.isTestCompleted} isLast={true} />
             <Box sx={{ flex: 1 }}>
               <TestListItem lessonId={lesson.id} tests={lesson.tests} />
             </Box>
-            <LessonTimeline completed={lesson.userLesson.isTestCompleted} isLast={true} />
           </Stack>
         </Stack>
 

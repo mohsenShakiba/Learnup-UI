@@ -31,7 +31,7 @@ export function TestListItem ({ tests, lessonId }: Props) {
             <Stack spacing={2}>
                 <LessonListItemHeader
                     icon='quiz'
-                    label='Test'
+                    label='آزمون'
                     durationMinutes={5}
                 />
                 <Typography variant='body2' sx={{ color: 'text.secondary' }}>آزمون مروری گرامر و لغات</Typography>

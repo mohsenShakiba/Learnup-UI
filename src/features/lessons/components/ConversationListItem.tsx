@@ -19,7 +19,7 @@ export function ConversationListItem ({ conversation, lessonId }: ConversationLi
       <Stack spacing={2}>
         <LessonListItemHeader
           icon='conversation'
-          label='Conversation'
+          label='مکالمه'
           durationMinutes={conversation.duration}
         />
 

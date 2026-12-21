@@ -26,7 +26,7 @@ export function GrammarListItem ({ grammar, lessonId }: Props) {
             <Stack spacing={2}>
                 <LessonListItemHeader
                     icon='menu_book'
-                    label='Grammar'
+                    label='گرامر'
                     durationMinutes={grammar.duration}
                 />
 

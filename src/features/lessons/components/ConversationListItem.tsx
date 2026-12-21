@@ -18,13 +18,12 @@ export function ConversationListItem ({ conversation, lessonId }: ConversationLi
     <ActionCard onClick={goToConversation} sx={{ p: 2 }}>
       <Stack spacing={2}>
         <LessonListItemHeader
-          icon='conversation'
-          label='مکالمه'
+          section='conversation'
           durationMinutes={conversation.duration}
         />
 
         <Stack spacing={1}>
-          <Typography sx={{ direction: 'rtl' }} >
+          <Typography dir='ltr' sx={{ textAlign: 'end' }}>
             {conversation.title}
           </Typography>
 

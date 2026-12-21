@@ -25,12 +25,13 @@ export function GrammarListItem ({ grammar, lessonId }: Props) {
         <ActionCard sx={{ p: 2 }} onClick={handleNavigateToGrammarPage}>
             <Stack spacing={2}>
                 <LessonListItemHeader
-                    icon='menu_book'
-                    label='گرامر'
+                    section='grammar'
                     durationMinutes={grammar.duration}
                 />
 
-                <Typography sx={{ lineHeight: '15px', fontSize: '1.1rem', direction: 'rtl' }}>{grammar.name}</Typography>
+                <Typography dir='ltr' sx={{ lineHeight: '15px', fontSize: '1.1rem', textAlign: 'end' }}>
+                    {grammar.name}
+                </Typography>
 
                 <Typography variant='body2' sx={{ color: 'text.secondary' }}>{grammar.description}</Typography>
 

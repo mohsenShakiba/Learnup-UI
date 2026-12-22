@@ -15,7 +15,7 @@ const SKILL_LABELS: Record<PlacementSkill, string> = {
 
 export function PlacementQuestionCard ({ question, selectedOptionId, onSelect }: Props) {
   return (
-    <Box sx={{ p: 2, m: 2, height: '100%', boxSizing: 'border-box', direction: 'rtl', overflow: 'auto' }}>
+    <Box sx={{ py: 2, height: '100%', boxSizing: 'border-box', direction: 'rtl', overflow: 'auto' }}>
       <Stack spacing={2} sx={{ alignItems: 'start' }}>
 
         {SKILL_LABELS[question.skill] && (

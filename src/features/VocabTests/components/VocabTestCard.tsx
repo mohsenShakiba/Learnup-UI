@@ -58,7 +58,7 @@ export function VocabTestCard ({ test, onAnswer }: Props) {
   }
 
   return (
-    <Box sx={{ p: 2, m: 2, height: '100%', boxSizing: 'border-box', overflow: 'auto', }}>
+    <Box sx={{ py: 2, height: '100%', boxSizing: 'border-box', overflow: 'auto', }}>
       <Stack spacing={2} sx={{ alignItems: 'center' }}>
 
         <Typography variant="caption" sx={{ direction: 'rtl', color: "text.secondary" }}>

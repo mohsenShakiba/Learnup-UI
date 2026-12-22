@@ -55,7 +55,7 @@ export default function AudioBookDetailPage () {
   if (audioBookQuery.isError || !audioBook) {
     return (
       <Scaffold header={<DefaultHeader header="کتاب صوتی" />}>
-        <ErrorPage actionLabel="تلاش دوباره" onAction={() => void audioBookQuery.refetch()} />
+        <ErrorPage inline actionLabel="تلاش دوباره" onAction={() => void audioBookQuery.refetch()} />
       </Scaffold>
     );
   }

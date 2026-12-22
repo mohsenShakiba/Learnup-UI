@@ -1,6 +1,7 @@
 import { Box, IconButton, Stack, useTheme } from "@mui/material";
 import { useState } from "react";
 import { AppIcon } from '../../../shared/components/AppIcon';
+import { pageLayout } from "../../../shared/theme/pageLayout";
 import { toast } from "../../../shared/toast";
 import { useConversationAudio } from "../hooks/useConversationAudio";
 
@@ -50,19 +51,12 @@ export function ConversationControls () {
   return (
     <Box
       sx={{
+        ...pageLayout,
         position: 'fixed',
         bottom: 16,
-        borderRadius: '24px',
-        left: 24,
-        right: 24,
-        width: 'auto',
-        px: 2,
-        py: 0.5,
-        backgroundColor: isDark ? 'rgba(40,38,46,0.55)' : 'rgba(255,255,255,0.5)',
-        boxShadow: isDark
-          ? '0 8px 32px rgba(0,0,0,0.45)'
-          : '0 8px 32px rgba(0,0,0,0.12)',
-        backdropFilter: 'blur(10px)'
+        left: 0,
+        right: 0,
+        pointerEvents: 'none',
       }}
     >
 
@@ -74,7 +68,21 @@ export function ConversationControls () {
         onTimeUpdate={handleTimeUpdate}
       />
 
-      <Stack direction='row' sx={{ justifyContent: { xs: 'space-between', md: 'center' } }} >
+      <Stack
+        direction='row'
+        sx={{
+          pointerEvents: 'auto',
+          justifyContent: { xs: 'space-between', md: 'center' },
+          borderRadius: '24px',
+          px: 2,
+          py: 0.5,
+          backgroundColor: isDark ? 'rgba(40,38,46,0.55)' : 'rgba(255,255,255,0.5)',
+          boxShadow: isDark
+            ? '0 8px 32px rgba(0,0,0,0.45)'
+            : '0 8px 32px rgba(0,0,0,0.12)',
+          backdropFilter: 'blur(10px)',
+        }}
+      >
 
         <IconButton
           color={isSlowSpeed ? "primary" : "default"}

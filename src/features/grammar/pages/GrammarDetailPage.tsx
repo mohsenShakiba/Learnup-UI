@@ -35,7 +35,6 @@ export default function GrammarDetailPage () {
 
   return (
     <Scaffold
-      maxWidth={620}
       header={(
         <DefaultHeader
           header={grammar.name}

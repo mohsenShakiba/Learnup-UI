@@ -7,7 +7,8 @@ import { Sms } from "@material-symbols-svg/react/icons/sms";
 import { SpaceDashboard } from "@material-symbols-svg/react/icons/space-dashboard";
 import type { SvgIconProps } from "@mui/material";
 import { Box, ButtonBase, SvgIcon, Typography, useTheme } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useMatch, useNavigate } from "react-router-dom";
+import { pageLayout } from "../theme/pageLayout";
 
 export const ROOT_TABS = [
   { label: 'داشبورد', icon: 'space_dashboard', path: '/dashboard' },
@@ -62,6 +63,7 @@ export function isBottomNavVisible (pathname: string) {
 export function BottomNav () {
   const theme = useTheme();
   const location = useLocation();
+  const isBookReader = useMatch("/library/book/:bookId");
   const navigate = useNavigate();
   const isDark = theme.palette.mode === 'dark';
 
@@ -76,9 +78,12 @@ export function BottomNav () {
   return (
     <Box
       sx={{
+        ...pageLayout,
         position: 'absolute',
-        left: '16px',
-        right: '16px',
+        // The full-screen reader keeps its original navigation width.
+        ...(isBookReader && { maxWidth: 'none' }),
+        left: 0,
+        right: 0,
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 16px)',
         display: 'flex',
         justifyContent: 'center',
@@ -89,7 +94,7 @@ export function BottomNav () {
       <Box
         sx={{
           width: '100%',
-          maxWidth: 500,
+          maxWidth: pageLayout.maxWidth,
           pointerEvents: 'auto',
           display: 'flex',
           alignItems: 'center',

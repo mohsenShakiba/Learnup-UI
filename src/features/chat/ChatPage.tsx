@@ -46,7 +46,7 @@ function ChatView ({ chatId }: { chatId?: number; }) {
   const isEmpty = messages.length === 0 && !isLoadingHistory;
 
   return (
-    <Scaffold disablePadding header={
+    <Scaffold header={
       <DefaultHeader header="دستیار هوشمند">
         <IconButton onClick={() => setDrawerOpen(true)}>
           <AppIcon>conversation</AppIcon>
@@ -60,7 +60,7 @@ function ChatView ({ chatId }: { chatId?: number; }) {
         currentConversationId={chatId}
       />
 
-      <Box sx={{ flex: 1, p: 2, overflowY: 'auto' }}>
+      <Box sx={{ flex: 1, pb: 2, overflowY: 'auto' }}>
         {isLoadingHistory ? (
           <AppLoader />
         ) : isEmpty ? (
@@ -96,7 +96,6 @@ function ChatView ({ chatId }: { chatId?: number; }) {
       <Box
         sx={{
           pt: 1,
-          px: 2,
           borderTop: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.default',

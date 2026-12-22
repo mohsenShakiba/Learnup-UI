@@ -1,7 +1,6 @@
 import { Box, Button, Stack } from "@mui/material";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { AppIcon } from "../../shared/components/AppIcon";
 import { AppLoader } from "../../shared/components/AppLoader";
 import { DefaultHeader } from "../../shared/components/DefaultHeader";
 import { ErrorPage } from "../../shared/components/ErrorPage";
@@ -47,8 +46,8 @@ export default function LessonDetailPage () {
       disableBottomPadding
       header={<DefaultHeader header={`درس ` + lesson.order} />}
     >
-      <Stack sx={{ height: "100%", gap: 2 }}>
-        <Stack sx={{ flex: 1, gap: 2, overflowY: "auto" }}>
+      <Stack sx={{ flex: "1 0 auto", gap: 2, justifyContent: "space-between" }}>
+        <Stack sx={{ gap: 2 }}>
           {lesson.conversations.map((conversation) => {
             return (
               <Stack
@@ -100,9 +99,8 @@ export default function LessonDetailPage () {
           <>
             <Stack sx={{ gap: 2, pb: 2, borderRadius: 999 }}>
               <Button
-                variant="outlined"
+                variant="text"
                 fullWidth
-                endIcon={<AppIcon>arrow_back</AppIcon>}
                 onClick={() => navigate(`/lessons/${lesson.nextLessonId}`)}
                 sx={{ alignSelf: "center" }}
               >

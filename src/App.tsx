@@ -35,6 +35,7 @@ import LessonVocabsPage from "./features/vocabs/LessonVocabsPage";
 import VocabSearchPage from "./features/vocabs/VocabSearchPage";
 import LessonVocabTestsPage from "./features/VocabTests/LessonVocabTestsPage";
 import { BottomNav, isBottomNavVisible } from "./shared/components/BottomNav";
+import { Scaffold } from "./shared/components/Scaffold";
 import { DialogHost } from "./shared/dialog/DialogHost";
 setupOpenApi();
 
@@ -112,7 +113,14 @@ function AppLayout () {
             />
             <Route path="/courses" element={<ListCoursesPage />} />
             <Route path="/" element={<Navigate to="/courses" replace />} />
-            <Route path="*" element={<h1>404 - Not Found</h1>} />
+            <Route
+              path="*"
+              element={
+                <Scaffold>
+                  <h1>404 - Not Found</h1>
+                </Scaffold>
+              }
+            />
           </Route>
         </Routes>
       </Box>

@@ -93,7 +93,7 @@ export default function LoginPage () {
     <Scaffold>
       <Stack
         spacing={3}
-        sx={{ maxWidth: 360, mx: "auto", mt: 6, textAlign: "center" }}
+        sx={{ mt: 6, textAlign: "center" }}
       >
         <Stack spacing={1}>
           <Typography variant="h5" sx={{ fontWeight: 600 }}>

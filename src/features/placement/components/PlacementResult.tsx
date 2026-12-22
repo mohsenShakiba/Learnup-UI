@@ -31,7 +31,8 @@ export default function PlacementResult ({ result, onRetake }: Props) {
         width: '100%',
         alignItems: 'center',
         justifyContent: 'center',
-        p: 4,
+        pt: 7,
+        pb: 4,
       }}
     >
       <ConfettiOverlay />
@@ -40,7 +41,6 @@ export default function PlacementResult ({ result, onRetake }: Props) {
         sx={{
           position: 'relative',
           width: '100%',
-          maxWidth: 420,
         }}
         icon="🎯"
         iconLabel="target"

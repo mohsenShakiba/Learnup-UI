@@ -1,6 +1,8 @@
 import { Alert, Box, Button, Typography } from '@mui/material';
+import { pageLayout } from '../theme/pageLayout';
 
 type ErrorPageProps = {
+  inline?: boolean;
   title?: string;
   message?: string;
   actionLabel?: string;
@@ -8,6 +10,7 @@ type ErrorPageProps = {
 };
 
 export function ErrorPage ({
+  inline = false,
   title = 'خطا!',
   message = 'خطا در دریافت اطلاعات',
   actionLabel,
@@ -15,23 +18,20 @@ export function ErrorPage ({
 }: ErrorPageProps) {
   return (
     <Box
-      component="main"
+      component={inline ? 'div' : 'main'}
       sx={{
-        width: '100%',
+        ...(!inline && pageLayout),
         minHeight: '60vh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        px: 2,
         py: 6,
-        boxSizing: 'border-box',
       }}
     >
       <Alert
         severity="error"
         sx={{
           width: '100%',
-          maxWidth: 520,
           textAlign: 'left',
         }}
         action={

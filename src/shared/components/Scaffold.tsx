@@ -1,20 +1,17 @@
 import { Box } from "@mui/material";
 import type { ReactNode } from "react";
+import { pageLayout } from "../theme/pageLayout";
 
 type ScaffoldProps = {
   header?: ReactNode;
   children: ReactNode;
-  disablePadding?: boolean;
   disableBottomPadding?: boolean;
-  maxWidth?: string | number;
 };
 
 export function Scaffold({
   header,
   children,
-  disablePadding,
   disableBottomPadding,
-  maxWidth = "500px",
 }: ScaffoldProps) {
   return (
     <Box
@@ -32,18 +29,14 @@ export function Scaffold({
       <Box
         component="main"
         sx={{
+          ...pageLayout,
           position: "relative",
-          maxWidth,
-          width: "100%",
           flex: 1,
           display: "flex",
           flexDirection: "column",
           minHeight: 0,
           overflowY: "auto",
-          mx: "auto",
-          py: disablePadding ? 0 : 2,
-          px: disablePadding ? 0 : 2,
-          boxSizing: "border-box",
+          pt: 2,
           pb: disableBottomPadding ? 2 : 11,
         }}
       >

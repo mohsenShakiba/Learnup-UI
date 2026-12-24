@@ -39,7 +39,8 @@ export function ChatMessageBubble ({ message }: { message: ChatMessage; }) {
   const showTyping = message.pending && message.content.length === 0;
   const direction = getDirection(message.content);
 
-  console.log('direction is', message.content, direction);
+  const dir = direction === "rtl" ? "ltr" : "rtl";
+  const textAlign = direction === "rtl" ? "left" : "right";
 
   return (
     <Box
@@ -66,19 +67,19 @@ export function ChatMessageBubble ({ message }: { message: ChatMessage; }) {
         ) : isUser ? (
           <Typography
             variant="body2"
-            dir={direction}
+            style={{
+              direction: dir,
+              textAlign: textAlign,
+            }}
             sx={{
               whiteSpace: "pre-wrap",
               wordBreak: "break-word",
-              direction: direction === 'rtl' ? 'ltr' : 'rtl'
             }}
           >
             {message.content}
           </Typography>
         ) : (
-          <Box dir={direction} sx={{ direction: direction === 'rtl' ? 'ltr' : 'rtl' }}>
-            <MarkdownMessage content={message.content} />
-          </Box>
+          <MarkdownMessage content={message.content} direction={dir} textAlign={textAlign} />
         )}
       </Paper>
     </Box>

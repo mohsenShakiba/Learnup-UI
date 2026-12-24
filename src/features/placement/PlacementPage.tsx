@@ -123,19 +123,17 @@ export default function PlacementPage () {
   }
 
   return (
-    <Scaffold header={<DefaultHeader header="آزمون تعیین سطح" />}>
+    <Scaffold disableBottomPadding header={<DefaultHeader header="آزمون تعیین سطح" />}>
 
       <DotGrid />
 
-      <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
 
         {phase === 'intro' && testQuery.data && (
-          <Stack spacing={2} sx={{ p: 3, overflow: 'auto', flex: 1 }}>
+          <Stack spacing={2} sx={{ py: 3, overflow: 'auto', flex: 1 }}>
             <Box
               sx={{
                 width: '100%',
-                maxWidth: 360,
-                mx: 'auto',
                 mb: 1,
                 aspectRatio: '3/2.2',
                 borderRadius: 3,
@@ -151,7 +149,7 @@ export default function PlacementPage () {
                   display: 'block',
                   width: '100%',
                   height: '100%',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
                 }}
               />
             </Box>
@@ -177,7 +175,7 @@ export default function PlacementPage () {
 
         {phase === 'in-progress' && (
           totalQuestions === 0 ? (
-            <ErrorPage message="سوالی برای این آزمون یافت نشد." />
+            <ErrorPage inline message="سوالی برای این آزمون یافت نشد." />
           ) : (
             <>
               <Box sx={{ flex: 1, overflow: 'hidden' }}>
@@ -204,7 +202,7 @@ export default function PlacementPage () {
                 </Swiper>
               </Box>
 
-              <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+              <Box sx={{ py: 2, borderTop: '1px solid', borderColor: 'divider' }}>
                 <LinearProgress
                   variant="determinate"
                   value={totalQuestions > 0 ? ((currentSlide + 1) / totalQuestions) * 100 : 0}
@@ -245,7 +243,7 @@ export default function PlacementPage () {
         )}
 
         {phase === 'result' && !resultQuery.data?.placedLevel && (
-          <ErrorPage onAction={() => void resultQuery.refetch()} />
+          <ErrorPage inline onAction={() => void resultQuery.refetch()} />
         )}
 
       </Box>

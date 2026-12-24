@@ -76,9 +76,6 @@ export default function SignupPage () {
       <Stack
         spacing={3}
         sx={{
-          width: "100%",
-          maxWidth: 420,
-          mx: "auto",
           mt: 5,
           pb: 3,
           textAlign: "center",

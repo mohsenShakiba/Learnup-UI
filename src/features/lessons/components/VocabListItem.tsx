@@ -22,8 +22,7 @@ export function VocabListItem ({ vocabs, lessonId }: Props) {
         <ActionCard sx={{ borderRadius: 2, p: 2 }} onClick={handleNavigateToVocabPage}>
             <Stack spacing={2} >
                 <LessonListItemHeader
-                    icon='translate'
-                    label='Vocabulary'
+                    section='vocabulary'
                     durationMinutes={3}
                 />
 

@@ -61,6 +61,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//, /^\/rest\//],
         globPatterns: [
           '**/*.{js,css,html}',
+          'assets/*.svg',
           'manifest.webmanifest',
           'favicon.svg',
           'icons.svg',

@@ -5,28 +5,33 @@ import { AppIcon } from "../../shared/components/AppIcon";
 import { AppLoader } from "../../shared/components/AppLoader";
 import { DefaultHeader } from "../../shared/components/DefaultHeader";
 import { Scaffold } from "../../shared/components/Scaffold";
+import { dialogStore } from "../../shared/dialog/dialogStore";
 import { ChatComposer } from "./components/ChatComposer";
 import { ChatMessageBubble } from "./components/ChatMessageBubble";
 import { ConversationListDrawer } from "./components/ConversationListDrawer";
+import { TokenExceededDialog } from "./components/TokenExceededDialog";
 import { useChatStream } from "./useChatStream";
 
-const CONTENT_MAX_WIDTH = 500;
-
-export default function ChatPage() {
-  const { conversationId } = useParams();
-  const parsedId = conversationId ? Number(conversationId) : undefined;
+export default function ChatPage () {
+  const { chatId } = useParams();
+  const parsedId = chatId ? Number(chatId) : undefined;
   const currentId = Number.isFinite(parsedId) ? parsedId : undefined;
 
-  // Remount on conversation change so the stream state fully resets between
+  // Remount on chat change so the stream state fully resets between
   // threads (the "new chat" case included), rather than leaking prior messages.
-  return <ChatView key={currentId ?? "new"} conversationId={currentId} />;
+  return <ChatView key={currentId ?? "new"} chatId={currentId} />;
 }
 
-function ChatView({ conversationId }: { conversationId?: number; }) {
+function ChatView ({ chatId }: { chatId?: number; }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const { messages, isStreaming, isLoadingHistory, send, stop } =
-    useChatStream(conversationId);
+  const { messages, isStreaming, isLoadingHistory, send, stop, isLimitExceed } = useChatStream(chatId);
+
+  useEffect(() => {
+    if (isLimitExceed) {
+      dialogStore.show(TokenExceededDialog);
+    }
+  }, [isLimitExceed]);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -41,7 +46,7 @@ function ChatView({ conversationId }: { conversationId?: number; }) {
   const isEmpty = messages.length === 0 && !isLoadingHistory;
 
   return (
-    <Scaffold disablePadding header={
+    <Scaffold header={
       <DefaultHeader header="دستیار هوشمند">
         <IconButton onClick={() => setDrawerOpen(true)}>
           <AppIcon>conversation</AppIcon>
@@ -52,10 +57,10 @@ function ChatView({ conversationId }: { conversationId?: number; }) {
       <ConversationListDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        currentConversationId={conversationId}
+        currentConversationId={chatId}
       />
 
-      <Box sx={{ flex: 1, p: 2, overflowY: 'auto' }}>
+      <Box sx={{ flex: 1, pb: 2, overflowY: 'auto' }}>
         {isLoadingHistory ? (
           <AppLoader />
         ) : isEmpty ? (
@@ -66,12 +71,17 @@ function ChatView({ conversationId }: { conversationId?: number; }) {
               justifyContent: "center",
               color: "text.secondary",
               textAlign: "center",
+              mt: 4
             }}
           >
             <AppIcon sx={{ fontSize: 56, opacity: 0.3 }}>chat_bubble</AppIcon>
             <Typography variant="body1">دستیار هوشمند</Typography>
-            <Typography variant="caption" sx={{ opacity: 0.8, maxWidth: 280 }}>
+            <Typography variant="caption" sx={{ opacity: 0.9, maxWidth: 280 }}>
               هر سوالی درباره‌ی زبان، گرامر یا لغات داری بپرس.
+            </Typography>
+
+            <Typography variant="caption" sx={{ opacity: 0.7, maxWidth: 280 }}>
+              می‌تونی تایپ کنی یا با میکروفون صحبت کنی.
             </Typography>
           </Stack>
         ) : (
@@ -81,15 +91,11 @@ function ChatView({ conversationId }: { conversationId?: number; }) {
             ))}
           </Stack>
         )}
-
-
-
       </Box>
 
       <Box
         sx={{
           pt: 1,
-          px: 2,
           borderTop: '1px solid',
           borderColor: 'divider',
           backgroundColor: 'background.default',

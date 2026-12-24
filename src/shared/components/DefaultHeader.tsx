@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { UsersService } from "../../api/Learnup";
 import { SettingsDrawer } from "../../features/settings/SettingsDrawer";
 import { getFileById } from "../../services/fetchFile";
+import { pageLayout } from "../theme/pageLayout";
 import { AppIcon } from "./AppIcon";
 import { ROOT_TABS } from "./BottomNav";
 
@@ -62,6 +63,7 @@ export function DefaultHeader({
   return (
     <Box
       sx={{
+        ...pageLayout,
         alignItems: "center",
         display: "flex",
         flexDirection: "row",
@@ -73,7 +75,6 @@ export function DefaultHeader({
         borderBottom: "1px solid",
         borderColor: "divider",
         py: 1,
-        px: 2,
         height: 60,
       }}
     >

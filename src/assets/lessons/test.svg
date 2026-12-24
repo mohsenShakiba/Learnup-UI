@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+     color="#ffe6bd" fill="#f7faff" stroke="#4061a5"
+     stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      svg { color: #624a30; fill: #252e45; stroke: #a7c3ff; }
+    }
+  </style>
+  <g transform="rotate(-7 12 12)">
+    <rect x="4" y="4" width="16" height="17.5" rx="3" fill="currentColor" />
+    <rect x="8.5" y="2" width="7" height="4" rx="1.5" />
+    <path fill="none" d="m8.5 13 2.5 2.5 4.5-5" stroke-width="1.5" />
+  </g>
+</svg>

@@ -3,6 +3,7 @@ import { createTheme } from '@mui/material';
 
 
 export const createLearnupTheme = (mode: PaletteMode) => {
+  const primaryLight = '#4d8eff';
   const sufaceBackground = mode === 'dark' ? 'rgba(23, 20, 25)' : 'rgba(250, 250, 250)';
   const paperBackgorund = mode === 'dark' ? 'rgba(25, 23, 29)' : 'rgba(255, 255, 255)';
   const dividerColor = mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(240, 240, 240)';
@@ -11,10 +12,10 @@ export const createLearnupTheme = (mode: PaletteMode) => {
     palette: {
       mode,
       primary: {
-        main: '#005eff',
-        light: '#4d8eff',
-        dark: '#0444b3',
-        contrastText: '#ffffff',
+        main: mode === 'dark' ? primaryLight : '#005eff',
+        light: primaryLight,
+        dark: mode === 'dark' ? '#3b82f6' : '#0444b3',
+        contrastText: mode === 'dark' ? '#111827' : '#ffffff',
       },
       secondary: {
         main: '#6945cc',
@@ -132,7 +133,6 @@ export const createLearnupTheme = (mode: PaletteMode) => {
         styleOverrides: {
           root: {
             borderRadius: '16px',
-            border: '1px solid',
             borderColor: dividerColor
           },
         },

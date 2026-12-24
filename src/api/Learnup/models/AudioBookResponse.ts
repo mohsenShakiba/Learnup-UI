@@ -3,14 +3,15 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import type { StoryItemResponse } from './StoryItemResponse';
-
-export type StoryResponse = {
+export type AudioBookResponse = {
     id: number;
     title: string;
     description: string | null;
+    author: string | null;
+    level: string | null;
+    year: string | null;
+    wordCount: string | null;
+    source: string | null;
     coverId: string | null;
-    duration: number | null;
-    isCompleted: boolean;
-    items: Array<StoryItemResponse>;
+    isVoiced: boolean;
 };

@@ -3,9 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export type StoryItemExpressionResponse = {
-    id: number;
-    phrase: string;
-    meaning: string;
-    translation: string | null;
+export type TokenUsageResponse = {
+    usageLimit: number;
+    currentUsage: number;
 };

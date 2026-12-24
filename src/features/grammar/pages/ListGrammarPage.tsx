@@ -26,7 +26,7 @@ export default function ListGrammarPage () {
     <Scaffold header={
       <DefaultHeader header="لیست کامل گرامر" />
     }>
-      <Stack sx={{ padding: 2 }} spacing={2}>
+      <Stack sx={{ py: 2 }} spacing={2}>
         {orderedGrammars.map((i) => (
           <GrammarCard grammar={i} key={i.id} />
         ))}

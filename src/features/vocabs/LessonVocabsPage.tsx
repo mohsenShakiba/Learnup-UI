@@ -35,7 +35,7 @@ export default function LessonVocabsPage () {
     >
       <Stack spacing={1.5}>
         {lesson.vocabs.map((vocab) => (
-          <VocabListItem key={vocab.id} vocab={vocab} />
+          <VocabListItem key={vocab.id} vocab={vocab} lessonView />
         ))}
       </Stack>
     </Scaffold>

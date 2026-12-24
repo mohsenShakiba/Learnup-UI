@@ -1,21 +1,26 @@
 import { Box, Divider, Stack, Typography } from '@mui/material';
-import { AppIcon } from '../../../shared/components/AppIcon';
 import { DurationBadge } from '../../../shared/components/DurationBadge';
+import { LessonSectionIcon, type LessonSection } from './LessonSectionIcon';
+
+const labels: Record<LessonSection, string> = {
+    conversation: 'مکالمه',
+    grammar: 'گرامر',
+    vocabulary: 'لغات',
+    test: 'آزمون',
+};
 
 type LessonListItemHeaderProps = {
-    icon: string;
-    label: string;
+    section: LessonSection;
     durationMinutes: number | null | undefined;
 };
 
 export function LessonListItemHeader ({
-    icon,
-    label,
+    section,
     durationMinutes,
 }: LessonListItemHeaderProps) {
     return (
         <Stack spacing={1} >
-            <Stack direction='row' spacing={1} sx={{ alignItems: 'center', direction: 'rtl' }}>
+            <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
                 <Stack
                     direction='row'
                     sx={{
@@ -24,8 +29,8 @@ export function LessonListItemHeader ({
                         color: 'primary.main',
                     }}
                 >
-                    <AppIcon>{icon}</AppIcon>
-                    <Typography>{label}</Typography>
+                    <LessonSectionIcon section={section} />
+                    <Typography>{labels[section]}</Typography>
                 </Stack>
                 <Box sx={{ flex: 1 }} />
                 <DurationBadge minutes={durationMinutes ?? 0} />

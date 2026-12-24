@@ -12,6 +12,8 @@ export type VocabResponse = {
     translation: string | null;
     voiceId: string | null;
     description: string | null;
+    parentVocab: string | null;
+    parentVocabDescription: string | null;
     level: VocabLevel;
     isInLeitnerBox: boolean;
     senses: Array<VocabSenseResponse>;

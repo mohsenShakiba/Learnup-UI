@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessageResponse, ChatRequest } from "../../api/Learnup";
-import { AiService, ConversationsService } from "../../api/Learnup";
+import { ChatsService } from "../../api/Learnup";
 import { toast } from "../../shared/toast";
-import { streamChat } from "./chatHub";
+import { checkError } from "../../utils/GetHttpError";
+import { ensureChatHubConnected, subscribeToChatHub } from "./chatHub";
 
 export type ChatRole = "user" | "assistant";
 
@@ -10,17 +11,16 @@ export interface ChatMessage {
   id: string;
   role: ChatRole;
   content: string;
-  /** True while the assistant reply is still streaming in. */
   pending?: boolean;
-  /** True when the reply failed to be generated. */
   error?: boolean;
 }
 
 function makeId (): string {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return Math.random().toString(16).slice(2);
 }
+
+const TOKEN_EXCEED_CODE = "TokenExceed";
+const DEFAULT_STREAM_ERROR = "پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.";
 
 function toChatMessage (message: ChatMessageResponse): ChatMessage {
   return {
@@ -30,10 +30,33 @@ function toChatMessage (message: ChatMessageResponse): ChatMessage {
   };
 }
 
+function updateMessage (
+  messages: ChatMessage[],
+  id: string,
+  patch: Partial<ChatMessage>,
+): ChatMessage[] {
+  return messages.map((message) =>
+    message.id === id ? { ...message, ...patch } : message,
+  );
+}
+
+function appendAssistantToken (
+  messages: ChatMessage[],
+  assistantId: string,
+  token: string,
+): ChatMessage[] {
+  return messages.map((message) =>
+    message.id === assistantId
+      ? { ...message, content: message.content + token, pending: true }
+      : message,
+  );
+}
+
 export interface UseChatStream {
   messages: ChatMessage[];
   isStreaming: boolean;
   isLoadingHistory: boolean;
+  isLimitExceed: boolean;
   send: (text: string) => void;
   stop: () => void;
 }
@@ -42,31 +65,31 @@ export interface UseChatStream {
  * Owns the chat message list and the send/stream lifecycle.
  *
  * Sending a message optimistically appends the user's message plus a pending
- * assistant bubble, then streams tokens into that bubble over SignalR. If the
- * hub is unavailable (or errors before any token arrives) it falls back to the
- * REST `AiService.chatWithAi` endpoint so a reply is still produced.
+ * assistant bubble. The request is sent over REST, while SignalR is only used
+ * to receive the ChatStarted/ChatDelta/ChatCompleted/ChatFailed events.
  */
-export function useChatStream (initialConversationId?: number): UseChatStream {
+export function useChatStream (initialChatId?: number): UseChatStream {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isExceedToken, setIsExceedToken] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(
-    initialConversationId != null,
+    initialChatId != null,
   );
 
-  const conversationIdRef = useRef<number | null>(initialConversationId ?? null);
+  const chatIdRef = useRef<number | null>(initialChatId ?? null);
   const cancelRef = useRef<(() => void) | null>(null);
 
-  // Load prior messages when resuming an existing conversation.
+  // Load prior messages when resuming an existing chat.
   useEffect(() => {
-    if (initialConversationId == null) return;
+    if (initialChatId == null) return;
     let cancelled = false;
 
     setIsLoadingHistory(true);
-    ConversationsService.getConversation(initialConversationId)
-      .then((conversation) => {
+    ChatsService.getChat(initialChatId)
+      .then((chat) => {
         if (cancelled) return;
-        conversationIdRef.current = conversation.id;
-        setMessages(conversation.messages.map(toChatMessage));
+        chatIdRef.current = chat.id;
+        setMessages(chat.messages.map(toChatMessage));
       })
       .catch(() => {
         if (!cancelled) toast.error("خطا در بارگذاری گفتگو");
@@ -78,21 +101,16 @@ export function useChatStream (initialConversationId?: number): UseChatStream {
     return () => {
       cancelled = true;
     };
-  }, [initialConversationId]);
+  }, [initialChatId]);
 
   // Abort any in-flight stream on unmount.
   useEffect(() => {
     return () => cancelRef.current?.();
   }, []);
 
-  const patchMessage = useCallback(
-    (id: string, patch: Partial<ChatMessage>) => {
-      setMessages((prev) =>
-        prev.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-      );
-    },
-    [],
-  );
+  const patchMessage = useCallback((id: string, patch: Partial<ChatMessage>) => {
+    setMessages((prev) => updateMessage(prev, id, patch));
+  }, []);
 
   const send = useCallback(
     async (text: string) => {
@@ -107,75 +125,91 @@ export function useChatStream (initialConversationId?: number): UseChatStream {
       ]);
       setIsStreaming(true);
 
-      // A stable conversation id lets the stream and REST fallback agree on the
-      // same thread; start one lazily on the first message.
-      if (conversationIdRef.current == null) {
-        try {
-          const conversation = await ConversationsService.startConversation();
-          conversationIdRef.current = conversation.id;
-        } catch {
-          // Non-fatal: chatWithAi accepts a null conversationId and creates one.
+      let streamChatId = chatIdRef.current;
+      let isDone = false;
+      let unsubscribe: (() => void) | undefined;
+
+      const acceptsEvent = (eventChatId?: number | null) => {
+        if (eventChatId == null) return true;
+
+        if (streamChatId == null) {
+          streamChatId = eventChatId;
+          chatIdRef.current = eventChatId;
+          return true;
         }
-      }
 
-      const request: ChatRequest = {
-        conversationId: conversationIdRef.current,
-        message: content,
+        return eventChatId === streamChatId;
       };
 
-      const finalize = () => {
-        patchMessage(assistantId, { pending: false });
-        setIsStreaming(false);
-        cancelRef.current = null;
-      };
-
-      const fallbackToRest = async () => {
-        try {
-          const response = await AiService.chatWithAi(request);
-          conversationIdRef.current = response.conversationId;
-          patchMessage(assistantId, {
-            content: response.reply,
-            pending: false,
-          });
-        } catch {
-          patchMessage(assistantId, {
-            content: "پاسخی دریافت نشد. لطفاً دوباره تلاش کنید.",
-            pending: false,
-            error: true,
-          });
-          toast.error("خطا در دریافت پاسخ");
-        } finally {
-          setIsStreaming(false);
+      const cleanup = () => {
+        unsubscribe?.();
+        unsubscribe = undefined;
+        if (cancelRef.current === cancel) {
           cancelRef.current = null;
         }
       };
 
-      let receivedAnyToken = false;
+      const cancel = () => {
+        isDone = true;
+        cleanup();
+      };
 
-      cancelRef.current = streamChat(request, {
-        onToken: (chunk) => {
-          receivedAnyToken = true;
-          console.log("[useChatStream] onToken:", chunk);
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId
-                ? { ...m, content: m.content + chunk, pending: true }
-                : m,
-            ),
-          );
+      const finish = (patch?: Partial<ChatMessage>) => {
+        if (isDone) return false;
+        isDone = true;
+        if (patch) patchMessage(assistantId, patch);
+        setIsStreaming(false);
+        cleanup();
+        return true;
+      };
+
+      const fail = (message = DEFAULT_STREAM_ERROR) => {
+        if (finish({ content: message, pending: false, error: true })) {
+          toast.error("خطا در دریافت پاسخ");
+        }
+      };
+
+      unsubscribe = subscribeToChatHub({
+        onStarted: ({ chatId }) => {
+          if (!acceptsEvent(chatId)) return;
+          if (chatId != null) chatIdRef.current = chatId;
         },
-        onComplete: () => {
-          console.log("[useChatStream] onComplete, receivedAnyToken =", receivedAnyToken);
-          finalize();
+        onCompleted: ({ chatId }) => {
+          if (!acceptsEvent(chatId)) return;
+          finish({ pending: false });
         },
-        onError: (error) => {
-          console.error("[useChatStream] onError, receivedAnyToken =", receivedAnyToken, error);
-          // If the hub never produced a token, the reply is still fully
-          // recoverable over REST; otherwise keep the partial text we have.
-          if (receivedAnyToken) finalize();
-          else void fallbackToRest();
+        onFailed: ({ chatId }) => {
+          if (!acceptsEvent(chatId)) return;
+          fail();
+        },
+        onDelta: ({ chatId, token }) => {
+          if (!token || !acceptsEvent(chatId)) return;
+          setMessages((prev) => appendAssistantToken(prev, assistantId, token));
         },
       });
+
+      cancelRef.current = cancel;
+
+      try {
+        await ensureChatHubConnected();
+        const request: ChatRequest = {
+          chatId: streamChatId,
+          message: content,
+        };
+        const response = await ChatsService.chatWithAi(request);
+        if (response.chatId != null) {
+          streamChatId = response.chatId;
+          chatIdRef.current = response.chatId;
+        }
+      } catch (error) {
+        const isTokenExceed = checkError(error, TOKEN_EXCEED_CODE);
+        if (isTokenExceed) {
+          setIsExceedToken(true);
+          finish({ pending: false });
+        } else {
+          fail();
+        }
+      }
     },
     [isStreaming, patchMessage],
   );
@@ -189,5 +223,12 @@ export function useChatStream (initialConversationId?: number): UseChatStream {
     );
   }, []);
 
-  return { messages, isStreaming, isLoadingHistory, send, stop };
+  return {
+    messages,
+    isStreaming,
+    isLoadingHistory,
+    isLimitExceed: isExceedToken,
+    send,
+    stop,
+  };
 }

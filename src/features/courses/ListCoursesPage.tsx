@@ -46,9 +46,9 @@ export default function ListCoursesPage () {
   );
 
   return (
-    <Scaffold disablePadding header={<DefaultHeader header="لیست دوره ها" />}>
+    <Scaffold header={<DefaultHeader header="لیست دوره ها" />}>
       <Box
-        sx={{ display: "flex", flexDirection: "column", height: "100%" }}
+        sx={{ display: "flex", flexDirection: "column", flex: "1 0 auto" }}
       >
         <Box
           sx={{ position: "relative", flex: 1, width: "100%", display: "flex" }}

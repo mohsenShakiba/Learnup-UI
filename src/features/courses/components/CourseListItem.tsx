@@ -28,14 +28,13 @@ export function CourseListItem ({ course }: CourseListItemProps) {
   };
 
   const stats = [
-    { icon: "conversation", value: course.totalStories, label: "مکالمه" },
+    { icon: "conversation", value: course.totalStories, label: "داستان" },
     { icon: "book_ribbon", value: course.totalGrammars, label: "گرامر" },
     { icon: "translate", value: course.totalVocabs, label: "کلمه" },
   ];
 
   return (
     <Box sx={{
-      p: 2,
       pb: 0.5,
       display: 'flex',
       height: '100%',
@@ -49,6 +48,7 @@ export function CourseListItem ({ course }: CourseListItemProps) {
             borderRadius: 2,
             border: `1px solid ${theme.palette.divider}`,
             flex: 1,
+            minWidth: 0,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',

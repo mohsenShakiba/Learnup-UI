@@ -32,26 +32,18 @@ LanguageId?: number;
     }
 
     /**
-     * @param courseId 
-     * @param lessonOrder 
      * @param formData 
      * @returns number OK
      * @throws ApiError
      */
-    public static importStory(
-courseId: number,
-lessonOrder: number,
+    public static importAudioBook(
 formData?: {
 File?: Blob;
 },
 ): CancelablePromise<number> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/Admin/Import/stories/{courseId}/{lessonOrder}',
-            path: {
-                'courseId': courseId,
-                'lessonOrder': lessonOrder,
-            },
+            url: '/Admin/Import/audio-books',
             formData: formData,
             mediaType: 'multipart/form-data',
         });

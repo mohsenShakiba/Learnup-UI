@@ -30,8 +30,7 @@ export function TestListItem ({ tests, lessonId }: Props) {
         <ActionCard sx={{ overflow: 'hidden', borderRadius: 2, p: 2 }} onClick={handleNavigateToTest}>
             <Stack spacing={2}>
                 <LessonListItemHeader
-                    icon='quiz'
-                    label='Test'
+                    section='test'
                     durationMinutes={5}
                 />
                 <Typography variant='body2' sx={{ color: 'text.secondary' }}>آزمون مروری گرامر و لغات</Typography>

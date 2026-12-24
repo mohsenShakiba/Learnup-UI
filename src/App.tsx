@@ -20,17 +20,23 @@ import ListGrammarPage from "./features/grammar/pages/ListGrammarPage";
 import BoxLevelReviewPage from "./features/leitnerBox/BoxLevelReviewPage";
 import LeitnerBoxPage from "./features/leitnerBox/LeitnerBoxPage";
 import LessonDetailPage from "./features/lessons/LessonDetailPage";
+import AudioBookDetailPage from "./features/library/AudioBookDetailPage";
 import BookDetailPage from "./features/library/BookDetailPage";
 import ListBooksPage from "./features/library/ListBooksPage";
 import UploadBookPage from "./features/library/UploadBookPage";
 import PlacementPage from "./features/placement/PlacementPage";
 import ProfilePage from "./features/profile/ProfilePage";
+import InvalidDataReportListPage from "./features/reports/InvalidDataReportListPage";
+import InvalidDataReportPage from "./features/reports/InvalidDataReportPage";
+import ContactUsPage from "./features/settings/ContactUsPage";
 import SubscriptionsPage from "./features/settings/SubscriptionsPage";
-import StoryDetailPage from "./features/stories/StoryDetailPage";
+import ConversationDetailPage from "./features/conversations/ConversationDetailPage";
 import LessonVocabsPage from "./features/vocabs/LessonVocabsPage";
 import VocabSearchPage from "./features/vocabs/VocabSearchPage";
 import LessonVocabTestsPage from "./features/VocabTests/LessonVocabTestsPage";
 import { BottomNav, isBottomNavVisible } from "./shared/components/BottomNav";
+import { Scaffold } from "./shared/components/Scaffold";
+import { DialogHost } from "./shared/dialog/DialogHost";
 setupOpenApi();
 
 function AppLayout () {
@@ -61,8 +67,8 @@ function AppLayout () {
           <Route path="/signup" element={<SignupPage />} />
           <Route element={<RequireAuth />}>
             <Route
-              path="/lessons/:lessonId/stories/:id"
-              element={<StoryDetailPage />}
+              path="/lessons/:lessonId/conversations/:id"
+              element={<ConversationDetailPage />}
             />
             <Route path="/courses/:id" element={<CourseDetailPage />} />
             <Route path="/grammar" element={<ListGrammarPage />} />
@@ -85,11 +91,21 @@ function AppLayout () {
               path="/settings/subscriptions"
               element={<SubscriptionsPage />}
             />
+            <Route path="/contact" element={<ContactUsPage />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/chat" element={<ChatPage />} />
-            <Route path="/chat/:conversationId" element={<ChatPage />} />
+            <Route path="/chat/:chatId" element={<ChatPage />} />
             <Route path="/placement" element={<PlacementPage />} />
+            <Route
+              path="/report/invalid-data/list"
+              element={<InvalidDataReportListPage />}
+            />
+            <Route path="/report/invalid-data" element={<InvalidDataReportPage />} />
             <Route path="/library/book/:bookId" element={<BookDetailPage />} />
+            <Route
+              path="/library/audio-book/:audioBookId"
+              element={<AudioBookDetailPage />}
+            />
             <Route path="/library" element={<ListBooksPage />} />
             <Route
               path="/library/user-books/upload"
@@ -97,7 +113,14 @@ function AppLayout () {
             />
             <Route path="/courses" element={<ListCoursesPage />} />
             <Route path="/" element={<Navigate to="/courses" replace />} />
-            <Route path="*" element={<h1>404 - Not Found</h1>} />
+            <Route
+              path="*"
+              element={
+                <Scaffold>
+                  <h1>404 - Not Found</h1>
+                </Scaffold>
+              }
+            />
           </Route>
         </Routes>
       </Box>
@@ -111,6 +134,7 @@ function App () {
   return (
     <BrowserRouter>
       <AppLayout />
+      <DialogHost />
     </BrowserRouter>
   );
 }

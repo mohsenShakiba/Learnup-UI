@@ -1,7 +1,7 @@
-import { Chip, Stack } from '@mui/material';
+import { Chip } from '@mui/material';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useParams } from 'react-router-dom';
-import { GrammarsService, UserLessonStatus } from '../../../api/Learnup';
+import { GrammarsService, UserLessonStatus, VocabLevel } from '../../../api/Learnup';
 import { AppLoader } from '../../../shared/components/AppLoader';
 import { DefaultHeader } from '../../../shared/components/DefaultHeader';
 import { ErrorPage } from '../../../shared/components/ErrorPage';
@@ -42,14 +42,12 @@ export default function GrammarDetailPage () {
           <Chip
             size="small"
             color="primary"
-            label={`Level ${grammar.level}`}
+            label={VocabLevel[grammar.level] ?? `Level ${grammar.level}`}
           />
         </DefaultHeader>
       )}
     >
-      <Stack spacing={2}>
-        <GrammarContentRenderer lessons={grammar.lessons} />
-      </Stack>
+      <GrammarContentRenderer lessons={grammar.lessons} pageTitle={grammar.name} />
     </Scaffold>
   );
 }

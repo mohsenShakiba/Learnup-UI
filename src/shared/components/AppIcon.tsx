@@ -10,7 +10,6 @@ import AcUnit from '@mui/icons-material/AcUnitOutlined';
 import Add from '@mui/icons-material/AddOutlined';
 import ArrowBack from '@mui/icons-material/ArrowBackOutlined';
 import ArrowForward from '@mui/icons-material/ArrowForwardOutlined';
-import AutoStories from '@mui/icons-material/AutoStoriesOutlined';
 import Bolt from '@mui/icons-material/BoltOutlined';
 import BookmarkBorder from '@mui/icons-material/BookmarkBorderOutlined';
 import Bookmark from '@mui/icons-material/BookmarkOutlined';
@@ -26,6 +25,7 @@ import Dashboard from '@mui/icons-material/DashboardOutlined';
 import Delete from '@mui/icons-material/DeleteOutlined';
 import Done from '@mui/icons-material/Done';
 import Edit from '@mui/icons-material/EditOutlined';
+import ExpandMore from '@mui/icons-material/ExpandMoreOutlined';
 import Forum from '@mui/icons-material/ForumOutlined';
 import HourglassEmpty from '@mui/icons-material/HourglassEmptyOutlined';
 import Layers from '@mui/icons-material/LayersOutlined';
@@ -75,7 +75,6 @@ const ICONS = {
   arrow_back: ArrowBack,
   arrow_backward: ArrowBack,
   arrow_forward: ArrowForward,
-  auto_stories: AutoStories,
   bolt: Bolt,
   book_ribbon: MenuBook,
   bookmark: Bookmark,
@@ -92,6 +91,7 @@ const ICONS = {
   dashboard: Dashboard,
   delete: Delete,
   edit: Edit,
+  expand_more: ExpandMore,
   hourglass: HourglassEmpty,
   layers: Layers,
   light_mode: LightMode,

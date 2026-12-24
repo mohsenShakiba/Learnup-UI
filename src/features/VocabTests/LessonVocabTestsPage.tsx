@@ -9,6 +9,7 @@ import { TestsService, TestType, UserLessonStatus } from '../../api/Learnup';
 import { AppLoader } from '../../shared/components/AppLoader';
 import { DefaultHeader } from '../../shared/components/DefaultHeader';
 import { ErrorPage } from '../../shared/components/ErrorPage';
+import { Scaffold } from '../../shared/components/Scaffold';
 import { useLesson } from '../lessons/hooks/useLesson';
 import { useSectionCompleted } from '../lessons/hooks/useSectionCompleted';
 import { VocabTestCard } from './components/VocabTestCard';
@@ -114,11 +115,9 @@ export default function LessonVocabTestsPage () {
   }
 
   return (
-    <Stack sx={{ height: '100%' }}>
+    <Scaffold disableBottomPadding header={<DefaultHeader header='آزمون لغات' />}>
 
-      <DefaultHeader header='آزمون لغات' />
-
-      <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
 
         {!isAlreadyPassed && (
           <>
@@ -143,7 +142,7 @@ export default function LessonVocabTestsPage () {
               </Swiper>
             </Box>
 
-            <Box sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+            <Box sx={{ pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
               <LinearProgress
                 variant="determinate"
                 value={totalTests > 0 ? ((currentSlide + 1) / totalTests) * 100 : 0}
@@ -177,6 +176,6 @@ export default function LessonVocabTestsPage () {
         )}
 
       </Box>
-    </Stack>
+    </Scaffold>
   );
 }

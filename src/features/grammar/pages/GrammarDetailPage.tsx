@@ -47,7 +47,7 @@ export default function GrammarDetailPage () {
         </DefaultHeader>
       )}
     >
-      <GrammarContentRenderer lessons={grammar.lessons} pageTitle={grammar.name} />
+      <GrammarContentRenderer grammar={grammar} />
     </Scaffold>
   );
 }

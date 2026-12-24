@@ -5,7 +5,20 @@ import { alpha } from "@mui/material/styles";
 const englishRun =
   /(«[A-Za-z][A-Za-z .,?!’'-]*»|[’']?[A-Za-z]+(?:[ ’'-][A-Za-z]+)*)/g;
 
+const persianQuote = /(«[^«»]*[\u0600-\u06ff][^«»]*»)/g;
+
 export function GrammarText({ text }: { text: string }) {
+  return text.split(persianQuote).map((part, i) => {
+    const content = englishTerms(part);
+    return i % 2 === 0 ? content : (
+      <span key={i} style={{ color: "var(--persian)", fontWeight: 600 }}>
+        {content}
+      </span>
+    );
+  });
+}
+
+function englishTerms(text: string) {
   return text.split(englishRun).map((part, i) =>
     i % 2 === 0 ? (
       part
@@ -46,7 +59,8 @@ function contractionPair(lines: string[]) {
 }
 
 export function GrammarExample({ lines, translations }: ExampleProps) {
-  const pair = translations ? undefined : contractionPair(lines);
+  const shared = translations?.length === 1 && lines.length === 2;
+  const pair = translations && !shared ? undefined : contractionPair(lines);
 
   return (
     <Box
@@ -65,12 +79,14 @@ export function GrammarExample({ lines, translations }: ExampleProps) {
           border: "1px solid",
           borderColor: alpha(accent, 0.16),
           px: 1.75,
+          pb: shared ? 1 : 0,
           textAlign: "start",
           fontFamily: "Roboto, Arial, sans-serif",
           lineHeight: 1.55,
-          "& strong": { color: accent, fontWeight: 700 },
+          color: "var(--english)",
+          "& strong": { color: "text.primary", fontWeight: 700 },
           "& > * + *": {
-            borderTop: "1px solid",
+            borderTop: shared ? "none" : "1px solid",
             borderColor: alpha(accent, 0.16),
           },
         };
@@ -83,7 +99,8 @@ export function GrammarExample({ lines, translations }: ExampleProps) {
             alignItems: "center",
             justifyContent: "space-evenly",
             gap: 1,
-            py: 1.5,
+            pt: 1.5,
+            pb: shared ? 0.5 : 1.5,
             "@container (max-width: 19rem)": {
               flexDirection: "column",
               alignItems: "start",
@@ -111,21 +128,26 @@ export function GrammarExample({ lines, translations }: ExampleProps) {
         </Box>
       ) : (
         lines.map((line, i) => (
-          <Box key={i} sx={{ py: 1 }}>
+          <Box key={i} sx={{ pt: 1, pb: shared ? 0 : 1 }}>
             <span style={{ whiteSpace: "pre-wrap" }}>{line}</span>
-            {translations && (
-              <Typography
-                dir="rtl"
-                lang="fa"
-                variant="body2"
-                sx={{ mt: 0.25, lineHeight: 1.8, textAlign: "start" }}
-              >
-                <GrammarText text={translations[i]} />
-              </Typography>
-            )}
+            {translations && !shared && <Translation text={translations[i]} />}
           </Box>
         ))
       )}
+      {shared && <Translation text={translations[0]} />}
     </Box>
+  );
+}
+
+function Translation({ text }: { text: string }) {
+  return (
+    <Typography
+      dir="rtl"
+      lang="fa"
+      variant="body2"
+      sx={{ mt: 0.25, lineHeight: 1.8, textAlign: "start", color: "var(--persian)" }}
+    >
+      {englishTerms(text)}
+    </Typography>
   );
 }
